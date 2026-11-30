@@ -27,6 +27,11 @@ bullets = []
 bullet_speed = 8
 shoot_delay = 700
 last_shot = pygame.time.get_ticks()
+walls = [
+    {"rect": pygame.Rect(120, 350, 80, 30), "hp": 10},
+    {"rect": pygame.Rect(360, 350, 80, 30), "hp": 10},
+    {"rect": pygame.Rect(600, 350, 80, 30), "hp": 10}
+]
 
 # Player lives
 lives = 3
@@ -91,6 +96,11 @@ while running:
 
     screen.fill((0, 0, 0))
 
+    for wall in walls:
+        pygame.draw.rect(screen, (0, 225, 0), wall["rect"])
+
+    print("Number of walls:", len(walls))  # Debugging line to check the number of walls
+
     # Events
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -118,11 +128,25 @@ while running:
     for bullet in bullets[:]:
         bullet.y -= bullet_speed
 
-        pygame.draw.rect(screen, (255, 255, 255), bullet)
+        for wall in walls:
+            if bullet.colliderect(wall["rect"]):
+                wall["hp"] -= 1
+                bullets.remove(bullet)
+                break
+                    
+        if bullet in bullets:  # Check if bullet is still in the list before drawing
+            pygame.draw.rect(screen, (255, 255, 255), bullet)
 
-        if bullet.bottom < 0:
-            bullets.remove(bullet)
+            if bullet.bottom < 0:
+               bullets.remove(bullet)
 
+    for wall in walls[:]:
+        if wall["hp"] <= 0:
+            walls.remove(wall)
+
+
+            
+    
     # -------------------------
     # PLAYER MOVEMENT
     # -------------------------
