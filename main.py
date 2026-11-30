@@ -5,7 +5,7 @@ from enemy import Enemy
 from enemy_bullet import EnemyBullet
 
 pygame.init()
-
+game_over_text = pygame.font.SysFont(None, 72).render("Game Over! Press R to Restart", True, (255, 0, 0))
 # Game window
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Space Invaders")
@@ -97,7 +97,7 @@ shot_delay = 800
 # -------------------------
 # MAIN GAME LOOP
 # -------------------------
-
+game_over = False
 running = True
 
 while running:
@@ -114,14 +114,34 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-
-    keys = pygame.key.get_pressed()
+        if event.type == pygame.KEYDOWN:
+         if event.key == pygame.K_r and game_over is True:
+         # Reset game state
+          game_over = False
+          lives = 3
+          wave = 1
+          speed_multiplier = 1.0
+          player.x = 375
+          player.y = 530
+          walls = [
+              {"rect": pygame.Rect(120, 350, 80, 30), "hp": 10},
+              {"rect": pygame.Rect(360, 350, 80, 30), "hp": 10},
+              {"rect": pygame.Rect(600, 350, 80, 30), "hp": 10}
+          ]
+          enemy_direction = 1
+          last_shot_time = pygame.time.get_ticks()
+          last_player_hit = -1000
+          last_shot = pygame.time.get_ticks()
+          enemies = create_enemies(speed_multiplier)
+          bullets.clear()
+          enemy_bullets.clear()
 
     # -------------------------
     # PLAYER SHOOTING
     # -------------------------
-
-    if keys[pygame.K_SPACE] and current_time - last_shot > shoot_delay:
+    if not game_over:
+     keys = pygame.key.get_pressed()
+     if keys[pygame.K_SPACE] and current_time - last_shot > shoot_delay:
 
         bullet = pygame.Rect(
             player.centerx - 2,
@@ -134,7 +154,8 @@ while running:
         last_shot = current_time
 
     # Move player bullets
-    for bullet in bullets[:]:
+    if not game_over:
+     for bullet in bullets[:]:
         bullet.y -= bullet_speed
 
         for wall in walls:
@@ -142,16 +163,12 @@ while running:
                 wall["hp"] -= 1
                 bullets.remove(bullet)
                 break
-                    
-        if bullet in bullets:  # Check if bullet is still in the list before drawing
+
+        if bullet in bullets:
             pygame.draw.rect(screen, (255, 255, 255), bullet)
 
             if bullet.bottom < 0:
-               bullets.remove(bullet)
-
-    for wall in walls[:]:
-        if wall["hp"] <= 0:
-            walls.remove(wall)
+                bullets.remove(bullet)
 
 
             
@@ -159,14 +176,15 @@ while running:
     # -------------------------
     # PLAYER MOVEMENT
     # -------------------------
-
-    if keys[pygame.K_LEFT]:
+    if not game_over:
+     keys = pygame.key.get_pressed()
+     if keys[pygame.K_LEFT]:
         player.x -= player_speed
         player.x = max(player.x, 0)
-
-    if keys[pygame.K_RIGHT]:
+     if keys[pygame.K_RIGHT]:
         player.x += player_speed
         player.x = min(player.x, 750)
+
 
     # Draw player
     screen.blit(player_image, player)
@@ -177,68 +195,64 @@ while running:
     # -------------------------
 
     # ENEMY FORMATION MOVEMENT
-
     move_amount = enemy_speed * speed_multiplier
 
-    if enemy_direction == 1:
+    if not game_over:
+        if enemy_direction == 1:
 
-        if any(enemy.rect.right + move_amount >= 800 for enemy in enemies):
-            enemy_direction = -1
+            if any(enemy.rect.right + move_amount >= 800 for enemy in enemies):
+                enemy_direction = -1
 
-            for enemy in enemies:
-                enemy.move(0, enemy_drop)
+                for enemy in enemies:
+                    enemy.move(0, enemy_drop)
 
-        else:
-            for enemy in enemies:
-                enemy.move(move_amount, 0)
-
-    else:
-
-        if any(enemy.rect.left - move_amount <= 0 for enemy in enemies):
-            enemy_direction = 1
-
-            for enemy in enemies:
-                enemy.move(0, enemy_drop)
+            else:
+                for enemy in enemies:
+                    enemy.move(move_amount, 0)
 
         else:
-            for enemy in enemies:
-                enemy.move(-move_amount, 0)
+
+            if any(enemy.rect.left - move_amount <= 0 for enemy in enemies):
+                enemy_direction = 1
+
+                for enemy in enemies:
+                    enemy.move(0, enemy_drop)
+
+            else:
+                for enemy in enemies:
+                    enemy.move(-move_amount, 0)
 
 
     # Draw enemies
-    for enemy in enemies:
+    if not game_over:
+     for enemy in enemies:
         enemy.draw(screen)
 
    
     # CHECK IF WAVE IS COMPLETED
-
-    if len(enemies) == 0:
-
-        wave += 1
-
-        speed_multiplier += 0.2
-
-        enemy_direction = 1
-
-        enemies = create_enemies(speed_multiplier)
-
-        enemy_bullets.clear()
+    if len(enemies) == 0 and not game_over:
+     wave += 1
+     speed_multiplier += 0.2
+     enemy_direction = 1
+     enemies = create_enemies(speed_multiplier)
+     enemy_bullets.clear()
+     enemy_bullets.clear()
 
     # PLAYER BULLET - ENEMY COLLISION
-
-    for bullet in bullets[:]:
+    if not game_over:
+     for bullet in bullets[:]:
         for enemy in enemies[:]:
 
-            if bullet.colliderect(enemy.rect):
+            if bullet.colliderect(enemy.rect) and not game_over:
 
                 bullets.remove(bullet)
                 enemies.remove(enemy)
 
                 break
 
-    # ENEMY SHOOTING
-
-    if enemies and current_time - last_shot_time >= shot_delay:
+     
+     # ENEMY SHOOTING
+    if enemies and current_time - last_shot_time >= shot_delay and not game_over:
 
         shooter = random.choice(enemies)
 
@@ -250,30 +264,25 @@ while running:
         enemy_bullets.append(bullet)
         last_shot_time = current_time
 
-    # ENEMY BULLET MOVEMENT
+    # ENEMY SHOOTING
+    if not game_over:
+        for bullet in enemy_bullets[:]:
+            bullet.move()
+            bullet.draw(screen)
 
-    for bullet in enemy_bullets[:]:
+            if bullet.rect.colliderect(player) and not game_over:
+                enemy_bullets.remove(bullet)
 
-        bullet.move()
-        bullet.draw(screen)
+                if current_time - last_player_hit >= hit_cooldown:
+                    lives -= 1
+                    last_player_hit = current_time
+                    player.x = 375
 
-        if bullet.rect.colliderect(player):
+                    if lives <= 0:
+                        game_over = True
 
-            enemy_bullets.remove(bullet)
-
-            if current_time - last_player_hit >= hit_cooldown:
-
-                lives -= 1
-                last_player_hit = current_time
-                player.x = 375
-
-                if lives <= 0:
-                    running = False
-
-        elif bullet.rect.top > 600:
-            enemy_bullets.remove(bullet)
-
-    
+            elif bullet.rect.top > 600:
+                enemy_bullets.remove(bullet)
     # DISPLAY PLAYER LIVES
 
     lives_text = font.render(
@@ -289,9 +298,11 @@ while running:
     )
 
     screen.blit(wave_text, (650, 15))
-
+    if game_over:
+        screen.blit(game_over_text, game_over_text.get_rect(center=(400, 300)))
     pygame.display.flip()
     clock.tick(60)
+    pygame.display.update() 
 
 
 pygame.quit()
