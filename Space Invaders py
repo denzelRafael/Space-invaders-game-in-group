@@ -1,6 +1,19 @@
 import pygame
+import random
 
 pygame.init()
+
+class Bullet:
+    def __init__(self, x, y, speed):
+        self.rect = pygame.Rect(x, y, 5, 10)
+        self.speed = speed
+
+    def move(self):
+        self.rect.y += self.speed
+
+    def draw(self, screen):
+        pygame.draw.rect(screen, (255, 225, 0), self.rect)
+
 clock = pygame.time.Clock() 
 
 screen = pygame.display.set_mode((800, 600))
@@ -12,29 +25,33 @@ player_speed = 8
 player_image = pygame.image.load("Space_invaders.character.png")
 player_image = pygame.transform.scale(player_image, (50, 30)) # Scale the image to match the player rectangle size
 player_x = 375
+enemies = []
 
 #Bullet settings
 bullets = []
 walls = [
-    pygame.Rect(120, 430 ,80 ,30),
-    pygame.Rect(360, 430, 80, 30),
-    pygame.Rect(600, 430, 80, 30)
+    pygame.Rect(120, 350, 80, 30),
+    pygame.Rect(360, 350, 80, 30),
+    pygame.Rect(600, 350, 80, 30)
 ]
 bullet_speed = 8
 shoot_delay = 700
 last_shot = pygame.time.get_ticks() 
-
+last_shot_time = 0 
 
 
 running = True
 
 
 while running:
+    current_time = pygame.time.get_ticks()
 
     screen.fill((0, 0, 0,))
 
     for wall in walls:
-    pygame.draw.rect(screen, (0, 255, 0), wall)
+       pygame.draw.rect(screen, (0, 225, 0), wall)
+
+    print("Number of walls:", len(walls))  # Debugging line to check the number of walls
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -50,10 +67,9 @@ while running:
         last_shot = current_time
 
     if enemies and current_time - last_shot_time >= shoot_delay:
-
         shooter = random.choice(enemies)
-
         bullets.append(Bullet(shooter.centerx - 2, shooter.bottom, 5))
+        last_shot_time = current_time
 
 
     # Move bullets and draw them
