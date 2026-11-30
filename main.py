@@ -50,6 +50,10 @@ enemy_bullets = []
 # WAVE SETTINGS
 wave = 1
 speed_multiplier = 1.0
+# ENEMY FORMATION MOVEMENT
+enemy_direction = 1
+enemy_speed = 1
+enemy_drop = 20
 
 # CREATE ENEMY FORMATION
 def create_enemies(speed_multiplier):
@@ -143,12 +147,40 @@ while running:
     # ENEMY MOVEMENT
     # -------------------------
 
-    for enemy in enemies:
-        enemy.move()
+    # ENEMY FORMATION MOVEMENT
+
+    move_amount = enemy_speed * speed_multiplier
+
+    if enemy_direction == 1:
+
+        if any(enemy.rect.right + move_amount >= 800 for enemy in enemies):
+            enemy_direction = -1
+
+            for enemy in enemies:
+                enemy.move(0, enemy_drop)
+
+        else:
+            for enemy in enemies:
+                enemy.move(move_amount, 0)
+
+    else:
+
+        if any(enemy.rect.left - move_amount <= 0 for enemy in enemies):
+            enemy_direction = 1
+
+            for enemy in enemies:
+                enemy.move(0, enemy_drop)
+
+        else:
+            for enemy in enemies:
+                enemy.move(-move_amount, 0)
+
 
     # Draw enemies
     for enemy in enemies:
         enemy.draw(screen)
+
+   
     # CHECK IF WAVE IS COMPLETED
 
     if len(enemies) == 0:
@@ -157,9 +189,12 @@ while running:
 
         speed_multiplier += 0.2
 
+        enemy_direction = 1
+
         enemies = create_enemies(speed_multiplier)
 
         enemy_bullets.clear()
+
     # PLAYER BULLET - ENEMY COLLISION
 
     for bullet in bullets[:]:
