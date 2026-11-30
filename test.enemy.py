@@ -40,9 +40,10 @@ while running:
 
     screen.fill((0, 0, 0))
 
-   # Move all enemies independently
-for enemy in enemies:
-    enemy.move()
+   
+    # Move all enemies independently
+    for enemy in enemies:
+        enemy.move()
 
     # Enemy shooting
     current_time = pygame.time.get_ticks()
@@ -67,11 +68,8 @@ for enemy in enemies:
         bullet.move()
         bullet.draw(screen)
 
-        if bullet.rect.top > 500:
+        if bullet.rect.top > 600:
             bullets.remove(bullet)
 
     pygame.display.flip()
     clock.tick(60)
-
-pygame.quit()
-
