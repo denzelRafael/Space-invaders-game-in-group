@@ -22,15 +22,21 @@ player_speed = 8
 player_image = pygame.image.load("images/Space_invaders.character.png")
 player_image = pygame.transform.scale(player_image, (50, 30))
 
+#Shield image 
+shield_image = pygame.image.load ("images/shield.png")
+shield_image = pygame.transform.scale(shield_image, (80, 60))
+
+
 # Player bullets
 bullets = []
 bullet_speed = 8
 shoot_delay = 700
 last_shot = pygame.time.get_ticks()
 walls = [
-    {"rect": pygame.Rect(120, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(360, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(600, 350, 80, 30), "hp": 10}
+    {"rect": pygame.Rect(96, 390, 80, 60), "hp": 10},
+    {"rect": pygame.Rect(272, 390, 80, 60), "hp": 10},
+    {"rect": pygame.Rect(448, 390, 80, 60), "hp": 10},
+    {"rect": pygame.Rect(624, 390, 80, 60), "hp": 10}
 ]
 
 # Player lives
@@ -101,9 +107,8 @@ while running:
     screen.fill((0, 0, 0))
 
     for wall in walls:
-        pygame.draw.rect(screen, (0, 225, 0), wall["rect"])
+        screen.blit(shield_image, wall["rect"])
 
-    print("Number of walls:", len(walls))  # Debugging line to check the number of walls
 
     # Events
     for event in pygame.event.get():
