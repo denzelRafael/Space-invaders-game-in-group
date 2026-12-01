@@ -13,6 +13,7 @@ pygame.display.set_caption("Space Invaders")
 
 clock = pygame.time.Clock()
 
+
 # -------------------------
 # PLAYER SETTINGS
 # -------------------------
