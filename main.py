@@ -5,7 +5,6 @@ from enemy import Enemy
 from enemy_bullet import EnemyBullet
 
 pygame.init()
-score = 0
 game_over_text = pygame.font.SysFont(None, 72).render("Game Over! Press R to Restart", True, (255, 0, 0))
 # Game window
 screen = pygame.display.set_mode((800, 600))
@@ -23,15 +22,21 @@ player_speed = 8
 player_image = pygame.image.load("images/Space_invaders.character.png")
 player_image = pygame.transform.scale(player_image, (50, 30))
 
+#Shield image 
+shield_image = pygame.image.load ("images/shield.png")
+shield_image = pygame.transform.scale(shield_image, (80, 60))
+
+
 # Player bullets
 bullets = []
 bullet_speed = 8
 shoot_delay = 700
 last_shot = pygame.time.get_ticks()
 walls = [
-    {"rect": pygame.Rect(120, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(360, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(600, 350, 80, 30), "hp": 10}
+    {"rect": pygame.Rect(96, 390, 80, 60), "hp": 10},
+    {"rect": pygame.Rect(272, 390, 80, 60), "hp": 10},
+    {"rect": pygame.Rect(448, 390, 80, 60), "hp": 10},
+    {"rect": pygame.Rect(624, 390, 80, 60), "hp": 10}
 ]
 
 # Player lives
@@ -102,9 +107,9 @@ while running:
     screen.fill((0, 0, 0))
 
     for wall in walls:
-        pygame.draw.rect(screen, (0, 225, 0), wall["rect"])
+        screen.blit(shield_image, wall["rect"])
 
-   
+
     # Events
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -223,13 +228,6 @@ while running:
      for enemy in enemies:
         enemy.draw(screen)
 
-# ENEMY REACHES PLAYER / BOTTOM OF SCREEN
-    if not game_over:
-       for enemy in enemies:
-            if enemy.rect.colliderect(player) or enemy.rect.bottom >= 530:
-                game_over = True
-                break
-
    
     # CHECK IF WAVE IS COMPLETED
     if len(enemies) == 0 and not game_over:
@@ -254,64 +252,101 @@ while running:
                 break
 
      
-    # ENEMY SHOOTING
+     # ENEMY SHOOTING
     if enemies and current_time - last_shot_time >= shot_delay and not game_over:
+
         shooter = random.choice(enemies)
-        bullet = EnemyBullet(shooter.rect.centerx - 2, shooter.rect.bottom)
+
+        bullet = EnemyBullet(
+            shooter.rect.centerx - 2,
+            shooter.rect.bottom
+        )
+
         enemy_bullets.append(bullet)
         last_shot_time = current_time
 
-    # ENEMY BULLET - MOVE, DRAW, COLLISION
+        #ENENMY BULLET - MOVE, DRAW, COLLISION
+        if not game_over:
+           for bullet in enemy_bullets[:]:
+              bullet.move()
+              bullet.draw(screen)
+
+# Remove if off the bottom of the screen
+if bullet.rect.top > 600:
+    enemy_bullets.remove(bullet)
+    continue 
+
+# Hit a wall
+hit a wall = False
+for_wall in walls[:]:
+    if bullet.rect.colliderect(wall["rect"]):
+        wall["hp"] -= 1
+        if wall["hp"] <= 0:
+            walls.remove(wall)
+        enemy_bullets.remove(bullet)
+        hit_wall = True
+        break
+if hit_wall:
+    continue
+
+
+#Hit the player
+if bullet.rect.coliderect(player):
+    enemy_bullets.remove(bullet)
+    if current_time - last_player_hit >= hit_cooldown:
+        lives -= 1
+        last_player_hit = current_time
+        player.x = 375
+        if lives <= 0:
+           game_over = True
+
+           
+    # ENEMY SHOOTING
     if not game_over:
         for bullet in enemy_bullets[:]:
             bullet.move()
             bullet.draw(screen)
 
-            # Remove if off the bottom of the screen
-            if bullet.rect.top > 600:
+            if bullet.rect.colliderect(player) and not game_over:
                 enemy_bullets.remove(bullet)
-                continue
 
-            # Hit a wall
-            hit_wall = False
-            for wall in walls[:]:
-                if bullet.rect.colliderect(wall["rect"]):
-                    wall["hp"] -= 1
-                    if wall["hp"] <= 0:
-                        walls.remove(wall)
-                    enemy_bullets.remove(bullet)
-                    hit_wall = True
-                    break
-            if hit_wall:
-                continue
-
-            # Hit the player
-            if bullet.rect.colliderect(player):
-                enemy_bullets.remove(bullet)
                 if current_time - last_player_hit >= hit_cooldown:
                     lives -= 1
                     last_player_hit = current_time
                     player.x = 375
+
                     if lives <= 0:
                         game_over = True
 
+            elif bullet.rect.top > 600:
+                enemy_bullets.remove(bullet)
     # DISPLAY PLAYER LIVES
-    lives_text = font.render(f"Lives: {lives}", True, (255, 255, 255))
+
+    lives_text = font.render(
+        f"Lives: {lives}", True, (255, 255, 255)
+    )
+    score = 0
     screen.blit(lives_text, (20, 15))
 
     # DISPLAY WAVE NUMBER
-    wave_text = font.render(f"Wave: {wave}", True, (255, 255, 255))
-    screen.blit(wave_text, (650, 15))
 
+    wave_text = font.render(
+        f"Wave: {wave}", True, (255, 255, 255)
+    )
+
+    screen.blit(wave_text, (650, 15))
+   
     # DISPLAY SCORE
-    score_text = font.render(f"Score: {score}", True, (255, 255, 255))
+    score_text = font.render(
+        f"Score: {score}", True, (255, 255, 255)
+    )
     screen.blit(score_text, (350, 15))
 
     if game_over:
         screen.blit(game_over_text, game_over_text.get_rect(center=(400, 300)))
     pygame.display.flip()
     clock.tick(60)
-    pygame.display.update()
+    pygame.display.update() 
 
 
 pygame.quit()
