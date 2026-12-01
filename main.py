@@ -10,7 +10,10 @@ game_over_text = pygame.font.SysFont(None, 72).render("Game Over! Press R to Res
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Space Invaders")
 
+
+
 clock = pygame.time.Clock()
+
 
 # -------------------------
 # PLAYER SETTINGS
@@ -26,6 +29,9 @@ player_image = pygame.transform.scale(player_image, (50, 30))
 shield_image = pygame.image.load ("images/shield.png")
 shield_image = pygame.transform.scale(shield_image, (80, 60))
 
+#shield image
+shield_image = pygame.image.load("images/shield.png")
+shield_image = pygame.transform.scale(shield_image, (80, 60))
 
 # Player bullets
 bullets = []
@@ -36,7 +42,11 @@ walls = [
     {"rect": pygame.Rect(96, 390, 80, 60), "hp": 10},
     {"rect": pygame.Rect(272, 390, 80, 60), "hp": 10},
     {"rect": pygame.Rect(448, 390, 80, 60), "hp": 10},
-    {"rect": pygame.Rect(624, 390, 80, 60), "hp": 10}
+    {"rect": pygame.Rect(624, 390, 80, 60), "hp": 10},
+    {"rect": pygame.Rect(96, 350, 80, 30), "hp": 10},
+    {"rect": pygame.Rect(272, 350, 80, 30), "hp": 10},
+    {"rect": pygame.Rect(448, 350, 80, 30), "hp": 10},
+    {"rect": pygame.Rect(624, 350, 80, 30), "hp": 10}
 ]
 
 # Player lives
@@ -274,20 +284,20 @@ while running:
 # Remove if off the bottom of the screen
 if bullet.rect.top > 600:
     enemy_bullets.remove(bullet)
-    continue 
+    #continue 
 
 # Hit a wall
-hit a wall = False
-for_wall in walls[:]:
+hit_a_wall = False
+for wall in walls[:]:
     if bullet.rect.colliderect(wall["rect"]):
         wall["hp"] -= 1
         if wall["hp"] <= 0:
             walls.remove(wall)
         enemy_bullets.remove(bullet)
-        hit_wall = True
+        hit_a_wall = True
         break
-if hit_wall:
-    continue
+#if hit_a_wall: 
+ #continue
 
 
 #Hit the player
@@ -347,6 +357,7 @@ if bullet.rect.coliderect(player):
     pygame.display.flip()
     clock.tick(60)
     pygame.display.update() 
+
 
 
 pygame.quit()
