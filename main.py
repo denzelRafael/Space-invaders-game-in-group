@@ -35,10 +35,10 @@ bullet_speed = 8
 shoot_delay = 700
 last_shot = pygame.time.get_ticks()
 walls = [
-    {"rect": pygame.Rect(96, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(272, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(448, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(624, 350, 80, 30), "hp": 10}
+    {"rect": pygame.Rect(96, 350, 80, 30), "hp": 10, "max_hp": 10},
+    {"rect": pygame.Rect(272, 350, 80, 30), "hp": 10, "max_hp": 10},
+    {"rect": pygame.Rect(448, 350, 80, 30), "hp": 10, "max_hp": 10},
+    {"rect": pygame.Rect(624, 350, 80, 30), "hp": 10, "max_hp": 10}
 ]
 
 # Player lives
@@ -82,6 +82,8 @@ def create_enemies(speed_multiplier):
             image = alien_images[row % len(alien_images)]
 
             enemy = Enemy(x, y, image, speed_multiplier)
+            enemy.row = row # Store the row index in the enemy object
+            enemy.points = [10, 10, 20, 20, 30] [row]  # Assign points based on the row
             new_enemies.append(enemy)
 
     return new_enemies
@@ -109,7 +111,10 @@ while running:
     screen.fill((0, 0, 0))
 
     for wall in walls:
-        screen.blit(shield_image, wall["rect"])
+        fraction = wall["hp"] / wall["max_hp"]
+        new_height = max(1, int(60 * fraction))
+        shield_small = pygame.transform.scale(shield_image, (80, new_height))
+        screen.blit(shield_small, (wall["rect"].x, wall["rect"].y + 60 - new_height))
 
    
     # Events
@@ -121,14 +126,15 @@ while running:
          # Reset game state
           game_over = False
           lives = 3
+          score = 0
           wave = 1
           speed_multiplier = 1.0
           player.x = 375
           player.y = 530
           walls = [
-              {"rect": pygame.Rect(120, 350, 80, 30), "hp": 10},
-              {"rect": pygame.Rect(360, 350, 80, 30), "hp": 10},
-              {"rect": pygame.Rect(600, 350, 80, 30), "hp": 10}
+              {"rect": pygame.Rect(96, 350, 80, 30), "hp": 10, "max_hp": 10},
+              {"rect": pygame.Rect(272, 350, 80, 30), "hp": 10, "max_hp": 10},
+              {"rect": pygame.Rect(624, 350, 80, 30), "hp": 10, "max_hp": 10}
           ]
           enemy_direction = 1
           last_shot_time = pygame.time.get_ticks()
@@ -160,10 +166,12 @@ while running:
      for bullet in bullets[:]:
         bullet.y -= bullet_speed
 
-        for wall in walls:
+        for wall in walls[:]:
             if bullet.colliderect(wall["rect"]):
                 wall["hp"] -= 1
-                bullets.remove(bullet)
+                if wall["hp"] <= 0:
+                    walls.remove(wall)
+                bullets.remove(bullet)  
                 break
 
         if bullet in bullets:
@@ -250,15 +258,13 @@ while running:
 
     # PLAYER BULLET - ENEMY COLLISION
     if not game_over:
-     for bullet in bullets[:]:
-        for enemy in enemies[:]:
-
-            if bullet.colliderect(enemy.rect) and not game_over:
-
-                bullets.remove(bullet)
-                enemies.remove(enemy)
-                score += 10
-                break
+        for bullet in bullets[:]:
+            for enemy in enemies[:]:
+                if bullet.colliderect(enemy.rect) and not game_over:
+                    bullets.remove(bullet)
+                    enemies.remove(enemy)
+                    score += enemy.points  # Add points based on the enemy's row
+                    break  # Exit the inner loop to avoid modifying the list while iterating
 
      
     # ENEMY SHOOTING
