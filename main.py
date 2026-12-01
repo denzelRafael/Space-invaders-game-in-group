@@ -5,6 +5,7 @@ from enemy import Enemy
 from enemy_bullet import EnemyBullet
 
 pygame.init()
+score = 0
 game_over_text = pygame.font.SysFont(None, 72).render("Game Over! Press R to Restart", True, (255, 0, 0))
 # Game window
 screen = pygame.display.set_mode((800, 600))
