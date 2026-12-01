@@ -38,7 +38,7 @@ last_shot = pygame.time.get_ticks()
 walls = [
     {"rect": pygame.Rect(96, 350, 80, 30), "hp": 10},
     {"rect": pygame.Rect(272, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(448, 350, 80, 30), "hp": 10}
+    {"rect": pygame.Rect(448, 350, 80, 30), "hp": 10},
     {"rect": pygame.Rect(624, 350, 80, 30), "hp": 10}
 ]
 
@@ -110,7 +110,7 @@ while running:
     screen.fill((0, 0, 0))
 
     for wall in walls:
-        pygame.draw.rect(screen, (0, 225, 0), wall["rect"])
+        screen.blit(shield_image, wall["rect"])
 
    
     # Events
