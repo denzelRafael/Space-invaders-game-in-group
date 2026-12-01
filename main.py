@@ -2,8 +2,17 @@ import pygame
 import random
 from enemy import Enemy
 from enemy_bullet import EnemyBullet
-
 pygame.init()
+shoot_sound = pygame.mixer.Sound("sounds/shoot.wav.wav")
+explosion_sound = pygame.mixer.Sound("sounds/explosion.wav.mp3")
+player_hit_sound = pygame.mixer.Sound("sounds/player_hit.wav.ogg")
+game_over_sound = pygame.mixer.Sound("sounds/game_over.wav.wav")
+
+
+shoot_sound.set_volume(0.5)
+explosion_sound.set_volume(0.5)
+player_hit_sound.set_volume(0.5)
+game_over_sound.set_volume(0.5)
 score = 0
 game_over_text = pygame.font.SysFont(None, 72).render("Game Over! Press R to Restart", True, (255, 0, 0))
 # Game window
@@ -159,6 +168,7 @@ while running:
         )
 
         bullets.append(bullet)
+        shoot_sound.play() # Play shooting sound
         last_shot = current_time
 
     # Move player bullets
@@ -263,7 +273,9 @@ while running:
                 if bullet.colliderect(enemy.rect) and not game_over:
                     bullets.remove(bullet)
                     enemies.remove(enemy)
+                    explosion_sound.play()  # Play explosion sound
                     score += enemy.points  # Add points based on the enemy's row
+                    explosion_sound.play() # Play explosion sound
                     break  # Exit the inner loop to avoid modifying the list while iterating
 
      
@@ -303,10 +315,12 @@ while running:
                 enemy_bullets.remove(bullet)
                 if current_time - last_player_hit >= hit_cooldown:
                     lives -= 1
+                    player_hit_sound.play()  # Play player hit sound
                     last_player_hit = current_time
                     player.x = 375
                     if lives <= 0:
                         game_over = True
+                        game_over_sound.play()  # Play game over sound
 
     # DISPLAY PLAYER LIVES
     lives_text = font.render(f"Lives: {lives}", True, (255, 255, 255))
