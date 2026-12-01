@@ -232,11 +232,12 @@ while running:
     # CHECK IF WAVE IS COMPLETED
     if len(enemies) == 0 and not game_over:
      wave += 1
+     score += 50
      speed_multiplier += 0.2
      enemy_direction = 1
      enemies = create_enemies(speed_multiplier)
      enemy_bullets.clear()
-     enemy_bullets.clear()
+    
 
     # PLAYER BULLET - ENEMY COLLISION
     if not game_over:
@@ -247,7 +248,7 @@ while running:
 
                 bullets.remove(bullet)
                 enemies.remove(enemy)
-
+                score += 10
                 break
 
      
@@ -264,6 +265,42 @@ while running:
         enemy_bullets.append(bullet)
         last_shot_time = current_time
 
+        #ENENMY BULLET - MOVE, DRAW, COLLISION
+        if not game_over:
+           for bullet in enemy_bullets[:]:
+              bullet.move()
+              bullet.draw(screen)
+
+# Remove if off the bottom of the screen
+if bullet.rect.top > 600:
+    enemy_bullets.remove(bullet)
+    continue 
+
+# Hit a wall
+hit a wall = False
+for_wall in walls[:]:
+    if bullet.rect.colliderect(wall["rect"]):
+        wall["hp"] -= 1
+        if wall["hp"] <= 0:
+            walls.remove(wall)
+        enemy_bullets.remove(bullet)
+        hit_wall = True
+        break
+if hit_wall:
+    continue
+
+
+#Hit the player
+if bullet.rect.coliderect(player):
+    enemy_bullets.remove(bullet)
+    if current_time - last_player_hit >= hit_cooldown:
+        lives -= 1
+        last_player_hit = current_time
+        player.x = 375
+        if lives <= 0:
+           game_over = True
+
+           
     # ENEMY SHOOTING
     if not game_over:
         for bullet in enemy_bullets[:]:
@@ -288,7 +325,7 @@ while running:
     lives_text = font.render(
         f"Lives: {lives}", True, (255, 255, 255)
     )
-
+    score = 0
     screen.blit(lives_text, (20, 15))
 
     # DISPLAY WAVE NUMBER
@@ -298,6 +335,13 @@ while running:
     )
 
     screen.blit(wave_text, (650, 15))
+   
+    # DISPLAY SCORE
+    score_text = font.render(
+        f"Score: {score}", True, (255, 255, 255)
+    )
+    screen.blit(score_text, (350, 15))
+
     if game_over:
         screen.blit(game_over_text, game_over_text.get_rect(center=(400, 300)))
     pygame.display.flip()
@@ -306,4 +350,3 @@ while running:
 
 
 pygame.quit()
-
