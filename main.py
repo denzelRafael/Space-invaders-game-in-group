@@ -11,6 +11,8 @@ game_over_text = pygame.font.SysFont(None, 72).render("Game Over! Press R to Res
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Space Invaders")
 
+
+
 clock = pygame.time.Clock()
 
 
@@ -24,15 +26,20 @@ player_speed = 8
 player_image = pygame.image.load("images/Space_invaders.character.png")
 player_image = pygame.transform.scale(player_image, (50, 30))
 
+#shield image
+shield_image = pygame.image.load("images/shield.png")
+shield_image = pygame.transform.scale(shield_image, (80, 60))
+
 # Player bullets
 bullets = []
 bullet_speed = 8
 shoot_delay = 700
 last_shot = pygame.time.get_ticks()
 walls = [
-    {"rect": pygame.Rect(120, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(360, 350, 80, 30), "hp": 10},
-    {"rect": pygame.Rect(600, 350, 80, 30), "hp": 10}
+    {"rect": pygame.Rect(96, 350, 80, 30), "hp": 10},
+    {"rect": pygame.Rect(272, 350, 80, 30), "hp": 10},
+    {"rect": pygame.Rect(448, 350, 80, 30), "hp": 10}
+    {"rect": pygame.Rect(624, 350, 80, 30), "hp": 10}
 ]
 
 # Player lives
