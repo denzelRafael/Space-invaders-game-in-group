@@ -57,7 +57,7 @@ wave = 1
 speed_multiplier = 1.0
 # ENEMY FORMATION MOVEMENT
 enemy_direction = 1
-enemy_speed = 1
+enemy_speed = 0.20
 enemy_drop = 20
 
 # CREATE ENEMY FORMATION
