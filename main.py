@@ -143,7 +143,8 @@ while running:
           walls = [
               {"rect": pygame.Rect(96, 350, 80, 30), "hp": 10, "max_hp": 10},
               {"rect": pygame.Rect(272, 350, 80, 30), "hp": 10, "max_hp": 10},
-              {"rect": pygame.Rect(624, 350, 80, 30), "hp": 10, "max_hp": 10}
+              {"rect": pygame.Rect(624, 350, 80, 30), "hp": 10, "max_hp": 10},
+              {"rect": pygame.Rect(448, 350, 80, 30), "hp": 10, "max_hp": 10}
           ]
           enemy_direction = 1
           last_shot_time = pygame.time.get_ticks()
