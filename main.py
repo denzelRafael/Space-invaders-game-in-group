@@ -29,12 +29,13 @@ clock = pygame.time.Clock()
 # -------------------------
 
 player = pygame.Rect(375, 530, 50, 30)
+#Set player speed 
 player_speed = 8
 
 player_image = pygame.image.load("images/Space_invaders.character.png")
 player_image = pygame.transform.scale(player_image, (50, 30))
 
-#shield image
+# shield image
 shield_image = pygame.image.load("images/shield.png")
 shield_image = pygame.transform.scale(shield_image, (80, 60))
 
@@ -200,10 +201,10 @@ while running:
      keys = pygame.key.get_pressed()
      if keys[pygame.K_LEFT]:
         player.x -= player_speed
-        player.x = max(player.x, 0)
+        player.x = max(player.x, 0) # Minimum player position 
      if keys[pygame.K_RIGHT]:
         player.x += player_speed
-        player.x = min(player.x, 750)
+        player.x = min(player.x, 750) # Maximum player position
 
 
     # Draw player
